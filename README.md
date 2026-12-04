@@ -49,7 +49,7 @@ python main.py noite --teste --verbose   # + logs de depuração (DEBUG)
 | `mare.py` | Posição, tendência e horários de maré |
 | `nota.py` | Subnotas, média ponderada e veto |
 | `relatorio.py` | Monta as mensagens de WhatsApp (pt-BR) |
-| `envio.py` | Envio pelo CallMeBot (modo teste sem credenciais) |
+| `envio.py` | Envio por WhatsApp (CallMeBot) e/ou Telegram, conforme os secrets |
 | `estado.py` | Memória entre execuções (`estado.json`) |
 | `main.py` | Orquestra tudo: `console`, `noite` e `madrugada` |
 | `tests/` | Testes pytest: mock da API + casos conhecidos e calibrações |
@@ -59,6 +59,7 @@ python main.py noite --teste --verbose   # + logs de depuração (DEBUG)
 - [x] Coleta de dados (Open-Meteo)
 - [x] Nota 0–10, maré e ranking por dia
 - [x] Mensagem amigável + envio por WhatsApp (CallMeBot)
+- [x] Canal Telegram (Bot API) — secrets `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
 - [x] Execução diária com GitHub Actions + Secrets (20h00 e 04h30)
 - [x] Alerta especial sem repetição (nota ≥ 8) com `estado.json`
 - [ ] Migração para WhatsApp Cloud API (Meta)

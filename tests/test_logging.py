@@ -53,6 +53,7 @@ def test_urllib3_nunca_loguea_urls_en_debug():
 def test_rechazo_de_callmebot_no_filtra_secretos(monkeypatch, caplog):
     monkeypatch.setenv("CALLMEBOT_APIKEY", APIKEY)
     monkeypatch.setenv("WHATSAPP_PHONE", TELEFONE)
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)   # solo el canal WhatsApp
 
     class RespostaFalsa:
         # CallMeBot responde 200 pero con un error que repite tus datos
