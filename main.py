@@ -54,7 +54,7 @@ def configurar_logging(nivel="INFO"):
     saida.setFormatter(formato)
     logging.basicConfig(level=nivel, handlers=[saida])
     # ⚠️ SEGURIDAD: en DEBUG, urllib3 (lo usa requests por dentro) loguea la
-    # URL de cada request, y la de CallMeBot lleva apikey y teléfono.
+    # URL de cada request, y la de Telegram lleva el token del bot.
     # Los logs de Actions son públicos → urllib3 nunca baja de WARNING.
     logging.getLogger("urllib3").setLevel(logging.WARNING)
 

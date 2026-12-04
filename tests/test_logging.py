@@ -5,12 +5,8 @@ import pytest
 import requests
 
 import coleta
-import envio
 import main
 from conftest import _api_falsa
-
-APIKEY = "1234567"
-TELEFONE = "+5571999998888"
 
 
 def test_pico_sin_datos_es_warning_y_los_demas_siguen(monkeypatch, caplog, capsys):
@@ -45,27 +41,6 @@ def test_madrugada_sin_cambios_queda_en_el_log(api_falsa, estado_temp, enviados,
 
 
 def test_urllib3_nunca_loguea_urls_en_debug():
-    """En DEBUG, urllib3 escribiría la URL de CallMeBot (con apikey y teléfono)."""
+    """En DEBUG, urllib3 escribiría la URL de Telegram (con el token)."""
     main.configurar_logging("DEBUG")
     assert logging.getLogger("urllib3").getEffectiveLevel() >= logging.WARNING
-
-
-def test_rechazo_de_callmebot_no_filtra_secretos(monkeypatch, caplog):
-    monkeypatch.setenv("CALLMEBOT_APIKEY", APIKEY)
-    monkeypatch.setenv("WHATSAPP_PHONE", TELEFONE)
-    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)   # solo el canal WhatsApp
-
-    class RespostaFalsa:
-        # CallMeBot responde 200 pero con un error que repite tus datos
-        text = f"<p>APIKey {APIKEY} is invalid for phone {TELEFONE}</p>"
-
-        def raise_for_status(self):
-            pass
-
-    monkeypatch.setattr(envio.requests, "get", lambda *a, **k: RespostaFalsa())
-    with caplog.at_level(logging.DEBUG), pytest.raises(RuntimeError):
-        envio.enviar("Teste")
-
-    assert "invalid" in caplog.text                  # el motivo sí aparece...
-    assert APIKEY not in caplog.text                 # ...pero los secretos no
-    assert TELEFONE.lstrip("+") not in caplog.text

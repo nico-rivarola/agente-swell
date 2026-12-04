@@ -67,7 +67,7 @@ def estado_temp(monkeypatch, tmp_path):
 
 @pytest.fixture
 def enviados(monkeypatch):
-    """Captura los mensajes en una lista en vez de mandarlos por WhatsApp."""
+    """Captura los mensajes en una lista en vez de mandarlos por Telegram."""
     caixa = []
     monkeypatch.setattr(envio, "enviar",
                         lambda texto, modo_teste=False: caixa.append(texto) or False)

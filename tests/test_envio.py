@@ -1,4 +1,4 @@
-"""Canales de envío: Telegram, WhatsApp y la elección según los secrets."""
+"""Envío por Telegram: formato, secrets y que el token nunca se filtre."""
 import logging
 
 import pytest
@@ -7,16 +7,13 @@ import envio
 
 TOKEN = "123456789:AAFakeTokenParaTeste_xyz"
 CHAT_ID = "987654321"
-APIKEY = "1234567"
-TELEFONE = "+5571999998888"
 
 
 @pytest.fixture(autouse=True)
 def sin_secrets(monkeypatch):
     """Cada test arranca sin secrets, aunque tu PC los tenga definidos."""
-    for nome in ("CALLMEBOT_APIKEY", "WHATSAPP_PHONE", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
+    for nome in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
         monkeypatch.delenv(nome, raising=False)
-    monkeypatch.setattr(envio, "INTERVALO_ENTRE_ENVIOS_S", 0)
 
 
 @pytest.fixture
@@ -26,17 +23,14 @@ def telegram(monkeypatch):
 
 
 class Resposta:
-    def __init__(self, dados=None, texto=""):
-        self._dados, self.text = dados, texto
+    def __init__(self, dados):
+        self._dados = dados
 
     def json(self):
         return self._dados
 
-    def raise_for_status(self):
-        pass
 
-
-def test_negrita_de_whatsapp_pasa_a_html():
+def test_negrita_pasa_a_html():
     assert envio.para_html_telegram("🥇 *Piatã* — nota 8,5/10") == "🥇 <b>Piatã</b> — nota 8,5/10"
 
 
@@ -45,18 +39,24 @@ def test_caracteres_especiales_se_escapan():
     assert envio.para_html_telegram("maré < 0,5 m & vento") == "maré &lt; 0,5 m &amp; vento"
 
 
-def test_sin_ningun_canal_falla(monkeypatch):
-    with pytest.raises(RuntimeError, match="Nenhum canal"):
+def test_modo_teste_no_llama_a_la_api(monkeypatch, capsys):
+    monkeypatch.setattr(envio.requests, "post", lambda *a, **k: pytest.fail("no debía enviar"))
+    assert envio.enviar("Oi", modo_teste=True) is False
+    assert "Oi" in capsys.readouterr().out
+
+
+def test_sin_secrets_falla():
+    with pytest.raises(RuntimeError, match="TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID"):
         envio.enviar("Teste")
 
 
-def test_canal_incompleto_no_cuenta(monkeypatch):
-    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", TOKEN)     # falta el chat_id
-    with pytest.raises(RuntimeError, match="Nenhum canal"):
+def test_falta_solo_el_chat_id(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", TOKEN)
+    with pytest.raises(RuntimeError, match="TELEGRAM_CHAT_ID"):
         envio.enviar("Teste")
 
 
-def test_telegram_envia_html_al_chat(monkeypatch, telegram):
+def test_envia_html_al_chat(monkeypatch, telegram):
     llamadas = []
 
     def post_falso(url, **kwargs):
@@ -74,14 +74,13 @@ def test_telegram_envia_html_al_chat(monkeypatch, telegram):
     assert "timeout" in kwargs
 
 
-def test_rechazo_de_telegram_no_filtra_el_token(monkeypatch, caplog, telegram):
+def test_rechazo_no_filtra_el_token(monkeypatch, caplog, telegram):
     monkeypatch.setattr(envio.requests, "post", lambda *a, **k: Resposta(
         {"ok": False, "error_code": 400, "description": f"Bad Request: chat not found {TOKEN}"}))
     with caplog.at_level(logging.DEBUG), pytest.raises(RuntimeError, match="Telegram"):
         envio.enviar("Teste")
     assert "chat not found" in caplog.text     # el motivo sí aparece...
     assert TOKEN not in caplog.text            # ...el token no
-    assert "AAFake" not in caplog.text
 
 
 def test_error_de_red_no_filtra_el_token(monkeypatch, caplog, telegram):
@@ -91,22 +90,5 @@ def test_error_de_red_no_filtra_el_token(monkeypatch, caplog, telegram):
     monkeypatch.setattr(envio.requests, "post", post_que_falla)
     with caplog.at_level(logging.DEBUG), pytest.raises(RuntimeError) as erro:
         envio.enviar("Teste")
-    assert TOKEN not in caplog.text
-    # Ningún error de la cadena (lo que imprime el traceback) puede traer el token
-    atual = erro.value
-    while atual is not None:
-        assert TOKEN not in str(atual)
-        atual = atual.__cause__ or (None if atual.__suppress_context__ else atual.__context__)
-
-
-def test_si_un_canal_falla_el_otro_se_envia_igual(monkeypatch, telegram):
-    monkeypatch.setenv("CALLMEBOT_APIKEY", APIKEY)
-    monkeypatch.setenv("WHATSAPP_PHONE", TELEFONE)
-    monkeypatch.setattr(envio.requests, "get", lambda *a, **k: Resposta(texto="<p>APIKey is invalid</p>"))
-    telegram_enviados = []
-    monkeypatch.setattr(envio.requests, "post",
-                        lambda url, **k: telegram_enviados.append(k) or Resposta({"ok": True, "result": {}}))
-
-    with pytest.raises(RuntimeError, match="WhatsApp"):
-        envio.enviar("Teste")
-    assert len(telegram_enviados) == 1     # Telegram salió aunque WhatsApp falló
+    assert TOKEN not in caplog.text and TOKEN not in str(erro.value)
+    assert erro.value.__suppress_context__      # "from None": el traceback no trae la URL

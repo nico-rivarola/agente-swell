@@ -1,6 +1,6 @@
 # 🌊 Agente de Swell — Salvador & Linha Verde
 
-Agente em Python que consulta previsões de ondas, vento e maré, dá uma **nota de 0 a 10** para cada pico de surf e indica **onde surfar amanhã cedo** (5h–7h). Em breve: relatório amigável por WhatsApp, enviado automaticamente pelo GitHub Actions.
+Agente em Python que consulta previsões de ondas, vento e maré, dá uma **nota de 0 a 10** para cada pico de surf e indica **onde surfar amanhã cedo** (5h–7h). Envia um relatório amigável pelo Telegram, automaticamente, pelo GitHub Actions.
 
 **Picos:** Jaguaribe · Piatã · Stella Maris · Itacimirim · Guarajuba
 
@@ -48,8 +48,8 @@ python main.py noite --teste --verbose   # + logs de depuração (DEBUG)
 | `coleta.py` | Chamadas HTTP às APIs → registros por hora |
 | `mare.py` | Posição, tendência e horários de maré |
 | `nota.py` | Subnotas, média ponderada e veto |
-| `relatorio.py` | Monta as mensagens de WhatsApp (pt-BR) |
-| `envio.py` | Envio por WhatsApp (CallMeBot) e/ou Telegram, conforme os secrets |
+| `relatorio.py` | Monta as mensagens (pt-BR) |
+| `envio.py` | Envio pelo Telegram (Bot API) · `python envio.py --chat-id` |
 | `estado.py` | Memória entre execuções (`estado.json`) |
 | `main.py` | Orquestra tudo: `console`, `noite` e `madrugada` |
 | `tests/` | Testes pytest: mock da API + casos conhecidos e calibrações |
@@ -62,7 +62,7 @@ python main.py noite --teste --verbose   # + logs de depuração (DEBUG)
 - [x] Canal Telegram (Bot API) — secrets `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
 - [x] Execução diária com GitHub Actions + Secrets (20h00 e 04h30)
 - [x] Alerta especial sem repetição (nota ≥ 8) com `estado.json`
-- [ ] Migração para WhatsApp Cloud API (Meta)
+- [x] ~~Migração para WhatsApp Cloud API (Meta)~~ → substituído pelo Telegram
 - [ ] Histórico em SQLite + dashboard de calibração
 - [x] pytest + CI (testes a cada push)
 - [x] logging (stderr, hora de Bahia; `--verbose` ou `LOG_LEVEL=DEBUG`)

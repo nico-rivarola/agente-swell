@@ -1,8 +1,8 @@
 """
-Arma los textos de WhatsApp en portugués de Brasil.
+Arma los textos del reporte (Telegram) en portugués de Brasil.
 
 Formato brasileño: coma decimal (1,2 m), fecha dd/mm, horas 05h / 12h36.
-WhatsApp: *texto* = negrita.
+*texto* = negrita (envio.py lo convierte al HTML de Telegram).
 """
 from nota import graus_para_cardinal
 from praias import NOTA_ALERTA, NOTA_MINIMA_BOA
