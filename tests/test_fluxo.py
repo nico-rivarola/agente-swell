@@ -49,3 +49,33 @@ def test_madrugada_con_cambio_avisa(api_falsa, estado_temp, enviados):
 def test_modo_teste_no_guarda_estado(api_falsa, estado_temp, enviados):
     main.main(["noite", "--teste", "--hoje", "2026-11-18"])
     assert not estado_temp.exists()
+
+
+def test_respaldo_no_duplica_el_reporte_de_la_noche(api_falsa, estado_temp, enviados):
+    main.main(NOITE)                                   # cron-job.org, en hora
+    enviados.clear()
+    main.main(NOITE + ["--se-nao-rodou"])              # schedule de GitHub, atrasado
+    assert enviados == []
+
+
+def test_respaldo_corre_si_el_principal_fallo(api_falsa, estado_temp, enviados):
+    main.main(NOITE + ["--se-nao-rodou"])              # cron-job.org no disparó
+    assert enviados and enviados[0].startswith("🌊")
+
+
+def test_respaldo_de_ayer_no_bloquea_hoy(api_falsa, estado_temp, enviados):
+    main.main(NOITE)
+    enviados.clear()
+    main.main(["noite", "--hoje", "2026-11-19", "--se-nao-rodou"])
+    assert enviados
+
+
+def test_modo_teste_no_marca_ejecucion(api_falsa, estado_temp, enviados):
+    main.main(NOITE + ["--teste"])
+    main.main(NOITE + ["--se-nao-rodou"])              # una prueba no "gasta" el día
+    assert any(t.startswith("🌊") for t in enviados)
+
+
+def test_estado_viejo_sin_execucoes_se_carga(estado_temp):
+    estado_temp.write_text('{"alertas_enviados": [], "ultimo_relatorio": null}', encoding="utf-8")
+    assert est.carregar()["execucoes"] == {}

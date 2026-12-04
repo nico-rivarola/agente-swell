@@ -61,6 +61,7 @@ python main.py noite --teste --verbose   # + logs de depuração (DEBUG)
 - [x] Mensagem amigável + envio por WhatsApp (CallMeBot)
 - [x] Canal Telegram (Bot API) — secrets `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`
 - [x] Execução diária com GitHub Actions + Secrets (20h00 e 04h30)
+- [x] Horário exato: cron-job.org dispara o workflow pela API; o `schedule` do GitHub fica de respaldo (`--se-nao-rodou`)
 - [x] Alerta especial sem repetição (nota ≥ 8) com `estado.json`
 - [x] ~~Migração para WhatsApp Cloud API (Meta)~~ → substituído pelo Telegram
 - [ ] Histórico em SQLite + dashboard de calibração

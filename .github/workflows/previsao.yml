@@ -1,15 +1,21 @@
 # Ejecuta el agente en la nube de GitHub.
-#  - 20h00 Bahia → reporte de la noche
-#  - 04h30 Bahia → confirmación de la madrugada (solo si cambió algo)
-#  - Manual (Run workflow) → elegís el modo; por defecto en MODO TESTE (no envía)
 #
-# ⚠️ El cron está en UTC y GitHub puede atrasarlo varios minutos en horas pico.
+# Disparador PRINCIPAL: cron-job.org llama a la API de GitHub (workflow_dispatch)
+# en hora exacta: 20h00 (noite) y 04h30 (madrugada), hora de Bahia.
+#   POST https://api.github.com/repos/nico-rivarola/agente-swell/actions/workflows/previsao.yml/dispatches
+#   {"ref": "main", "inputs": {"modo": "noite", "teste": "false"}}
+#
+# Disparador de RESPALDO: el schedule de abajo, 30 min más tarde. GitHub lo
+# atrasa a veces horas (vimos 04h30 → 06h18), por eso no es el principal.
+# Corre con --se-nao-rodou: si cron-job.org ya disparó ese modo hoy, no hace nada.
+#
+# Manual (Run workflow) → elegís el modo; por defecto en MODO TESTE (no envía).
 name: Previsão de surf
 
 on:
   schedule:
-    - cron: "0 23 * * *"    # 23:00 UTC = 20h00 Bahia (UTC-3)
-    - cron: "30 7 * * *"    # 07:30 UTC = 04h30 Bahia
+    - cron: "30 23 * * *"   # 23:30 UTC = 20h30 Bahia (UTC-3) · respaldo de noite
+    - cron: "0 8 * * *"     # 08:00 UTC = 05h00 Bahia · respaldo de madrugada
   workflow_dispatch:
     inputs:
       modo:
@@ -64,8 +70,8 @@ jobs:
           TESTE_MANUAL: ${{ inputs.teste }}
         run: |
           if [ "$EVENTO" = "schedule" ]; then
-            if [ "$AGENDA" = "30 7 * * *" ]; then MODO=madrugada; else MODO=noite; fi
-            python main.py "$MODO"
+            if [ "$AGENDA" = "0 8 * * *" ]; then MODO=madrugada; else MODO=noite; fi
+            python main.py "$MODO" --se-nao-rodou
           elif [ "$TESTE_MANUAL" = "true" ]; then
             python main.py "$MODO_MANUAL" --teste
           else

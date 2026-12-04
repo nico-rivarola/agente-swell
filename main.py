@@ -9,6 +9,8 @@ Modos:
 --teste  → muestra los mensajes sin enviarlos y NO guarda el estado.
 --hoje AAAA-MM-DD → simula otra fecha (útil para pruebas).
 --verbose → logs de nivel DEBUG (o variable de entorno LOG_LEVEL=DEBUG).
+--se-nao-rodou → no hace nada si ese modo ya corrió hoy. Lo usa el schedule
+    de GitHub, que es solo el RESPALDO de cron-job.org (ver README).
 
 Salida vs. logs: lo que el agente PRODUCE (ranking, mensajes en modo teste)
 va a stdout con print; lo que CUENTA de sí mismo (qué hizo, qué falló) va a
@@ -161,19 +163,26 @@ def main(argv=None):
     parser.add_argument("--hoje", type=date.fromisoformat,
                         help="simula outra data (AAAA-MM-DD)")
     parser.add_argument("--verbose", action="store_true", help="logs de nível DEBUG")
+    parser.add_argument("--se-nao-rodou", action="store_true",
+                        help="não faz nada se este modo já rodou hoje (execução de respaldo)")
     args = parser.parse_args(argv)
 
     configurar_logging("DEBUG" if args.verbose else os.environ.get("LOG_LEVEL", "INFO"))
     hoje = args.hoje or datetime.now(FUSO).date()
     log.info("Modo %s · hoje %s%s", args.modo, hoje.strftime("%d/%m/%Y"),
              " · TESTE (nada é enviado nem salvo)" if args.teste else "")
-    por_dia, mares = calcular_previsao()
-
     if args.modo == "console":
-        modo_console(por_dia, mares)
+        modo_console(*calcular_previsao())
         return
 
     estado = est.carregar()
+    # Chequeo ANTES de llamar a la API: si ya corrió, no hay nada que hacer.
+    if args.se_nao_rodou and est.ja_rodou(estado, args.modo, hoje):
+        log.info("Modo %s já rodou hoje (disparo do cron-job.org) — respaldo não faz nada",
+                 args.modo)
+        return
+
+    por_dia, mares = calcular_previsao()
     if args.modo == "noite":
         modo_noite(por_dia, mares, estado, hoje, args.teste)
     else:
@@ -181,6 +190,7 @@ def main(argv=None):
 
     # En modo teste no guardamos: si no, una prueba "gastaría" una alerta real.
     if not args.teste:
+        est.registrar_execucao(estado, args.modo, hoje)
         est.salvar(estado, hoje)
 
 

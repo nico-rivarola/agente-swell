@@ -19,8 +19,10 @@ ARQUIVO = Path(__file__).with_name("estado.json")
 def carregar(caminho=None):
     caminho = caminho or ARQUIVO
     if not caminho.exists():
-        return {"alertas_enviados": [], "ultimo_relatorio": None}
-    return json.loads(caminho.read_text(encoding="utf-8"))
+        return {"alertas_enviados": [], "ultimo_relatorio": None, "execucoes": {}}
+    estado = json.loads(caminho.read_text(encoding="utf-8"))
+    estado.setdefault("execucoes", {})   # estados viejos no tenían esta clave
+    return estado
 
 
 def salvar(estado, hoje, caminho=None):
@@ -43,6 +45,20 @@ def registrar_alerta(estado, dia):
 def registrar_relatorio(estado, dia, melhor):
     estado["ultimo_relatorio"] = {
         "data": dia.isoformat(), "melhor": melhor["praia"], "nota": melhor["nota"]}
+
+
+def ja_rodou(estado, modo, hoje):
+    """¿Este modo ya se ejecutó (y envió) hoy?
+
+    Hay dos disparadores: cron-job.org (en hora) y el schedule de GitHub
+    (respaldo, puede atrasarse horas). Sin esto, si los dos corren, el
+    reporte de la noche te llegaría duplicado.
+    """
+    return estado["execucoes"].get(modo) == hoje.isoformat()
+
+
+def registrar_execucao(estado, modo, hoje):
+    estado["execucoes"][modo] = hoje.isoformat()
 
 
 def mudou(estado, dia, melhor_agora):
