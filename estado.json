@@ -1,15 +1,14 @@
 {
   "alertas_enviados": [
-    "2026-12-07",
     "2026-12-08"
   ],
   "ultimo_relatorio": {
-    "data": "2026-12-07",
-    "melhor": "Jaguaribe",
-    "nota": 8.9
+    "data": "2026-12-09",
+    "melhor": "Itacimirim",
+    "nota": 6.0
   },
   "execucoes": {
     "madrugada": "2026-12-07",
-    "noite": "2026-12-07"
+    "noite": "2026-12-08"
   }
 }
