@@ -2,11 +2,11 @@
   "alertas_enviados": [],
   "ultimo_relatorio": {
     "data": "2026-12-16",
-    "melhor": "Itacimirim",
-    "nota": 6.0
+    "melhor": "Stella Maris",
+    "nota": 3.0
   },
   "execucoes": {
-    "madrugada": "2026-12-15",
+    "madrugada": "2026-12-16",
     "noite": "2026-12-15"
   }
 }
