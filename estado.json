@@ -1,12 +1,12 @@
 {
   "alertas_enviados": [],
   "ultimo_relatorio": {
-    "data": "2026-12-22",
+    "data": "2026-12-24",
     "melhor": "Jaguaribe",
-    "nota": 6.0
+    "nota": 5.7
   },
   "execucoes": {
     "madrugada": "2026-12-22",
-    "noite": "2026-12-22"
+    "noite": "2026-12-23"
   }
 }
